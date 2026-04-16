@@ -1,0 +1,51 @@
+Pecu Novus Client SDK Monorepo
+Copyright 2017-2026 Pecu Novus Network / MegaHoot Technologies
+
+This product is licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License at:
+    http://www.apache.org/licenses/LICENSE-2.0
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ORIGINAL AUTHORS
+
+  Network Vision & Architecture:
+    Vince "Vin" Gauss  (2016–present)
+    Sri Ram            (2016–present)
+
+  Technical Whitepaper (2024) / Pecu 2.0 & 3.0 Themis:
+    L. Velazquez
+    A. Bhardwaj
+
+  Network Stewardship (2022–present):
+    MegaHoot Technologies — https://megahoot.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+THIRD-PARTY DEPENDENCIES
+
+TypeScript SDK:
+  typescript        Apache-2.0 / MIT
+  jest              MIT
+  eslint            MIT
+  prettier          MIT
+
+Python SDK:
+  No runtime dependencies (stdlib only)
+  hatchling (build) MIT
+  pytest    (test)  MIT
+  ruff      (lint)  MIT
+
+Go SDK:
+  No dependencies (stdlib only)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RESOURCES
+
+  Website:        https://pecunovus.com
+  Block Explorer: https://pecuscan.com
+  MegaHoot:       https://megahoot.com
+  npm:            https://www.npmjs.com/package/@pecunovus/sdk
+  PyPI:           https://pypi.org/project/pecu-sdk
+  pkg.go.dev:     https://pkg.go.dev/github.com/MegaHoot/pecu-sdk-go/pecu

@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pecu-sdk"
+version = "3.0.0"
+description = "Official Pecu Novus blockchain client SDK for Python"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "MegaHoot Technologies", email = "dev@pecunovus.com" }]
+keywords = ["pecu", "pecunovus", "blockchain", "web3", "rpc", "erc20", "pnp16"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Office/Business :: Financial",
+]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://pecunovus.com"
+Repository = "https://github.com/MegaHoot/pecu-sdk"
+Documentation = "https://github.com/MegaHoot/pecu-sdk/blob/main/packages/sdk-python/README.md"
+"Bug Tracker" = "https://github.com/MegaHoot/pecu-sdk/issues"
+Changelog = "https://github.com/MegaHoot/pecu-sdk/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pecu_sdk"]
+
+[tool.hatch.build.targets.sdist]
+include = ["pecu_sdk/", "tests/", "README.md", "LICENSE", "NOTICE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+select = ["E", "F", "I", "W"]
+
+[tool.ruff.isort]
+known-first-party = ["pecu_sdk"]
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+ignore_missing_imports = true

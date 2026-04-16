@@ -1,0 +1,39 @@
+{
+  "name": "@pecunovus/sdk-monorepo",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Pecu Novus Client SDK Monorepo — TypeScript, Python, Go",
+  "workspaces": [
+    "packages/sdk-typescript"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=packages/sdk-typescript",
+    "test": "npm run test:ts && npm run test:py && npm run test:go",
+    "test:ts": "npm run test --workspace=packages/sdk-typescript",
+    "test:py": "cd packages/sdk-python && PYTHONPATH=. python3 -m pytest tests/ -v",
+    "test:go": "cd packages/sdk-go && go test ./pecu/ -v",
+    "lint": "npm run lint --workspace=packages/sdk-typescript",
+    "fmt": "npm run fmt --workspace=packages/sdk-typescript && cd packages/sdk-python && ruff format . && cd packages/sdk-go && gofmt -w .",
+    "clean": "npm run clean --workspace=packages/sdk-typescript && find packages -name '__pycache__' -exec rm -rf {} + 2>/dev/null; true",
+    "version:patch": "node scripts/version.js patch",
+    "version:minor": "node scripts/version.js minor",
+    "version:major": "node scripts/version.js major",
+    "release": "node scripts/release.js",
+    "changeset": "changeset",
+    "changeset:version": "changeset version",
+    "changeset:publish": "changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MegaHoot/pecu-sdk"
+  },
+  "author": "MegaHoot Technologies <dev@pecunovus.com>",
+  "license": "Apache-2.0"
+}
