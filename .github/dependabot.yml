@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Dependabot — keeps npm, pip, Go, and Actions dependencies up to date
+
+version: 2
+updates:
+  # Root + TypeScript workspace
+  - package-ecosystem: npm
+    directory: /packages/sdk-typescript
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+    open-pull-requests-limit: 5
+    labels: [dependencies, typescript]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      typescript-dev:
+        patterns: ["@types/*", "typescript", "eslint*", "@typescript-eslint/*", "jest*", "ts-jest*", "prettier"]
+
+  # Python
+  - package-ecosystem: pip
+    directory: /packages/sdk-python
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies, python]
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Go
+  - package-ecosystem: gomod
+    directory: /packages/sdk-go
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies, go]
+    commit-message:
+      prefix: "chore(deps)"
+
+  # GitHub Actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    open-pull-requests-limit: 5
+    labels: [dependencies, actions]
+    commit-message:
+      prefix: "chore(actions)"

@@ -1,0 +1,24 @@
+# CODEOWNERS
+# Auto-assigns reviewers for pull requests based on changed files.
+# Syntax: pattern  @user-or-team
+
+# Root / global — MegaHoot maintainers review everything
+*                                   @MegaHoot/sdk-maintainers
+
+# TypeScript SDK
+/packages/sdk-typescript/           @MegaHoot/sdk-typescript
+
+# Python SDK
+/packages/sdk-python/               @MegaHoot/sdk-python
+
+# Go SDK
+/packages/sdk-go/                   @MegaHoot/sdk-go
+
+# CI / release workflows — maintainers only
+/.github/                           @MegaHoot/sdk-maintainers
+/scripts/                           @MegaHoot/sdk-maintainers
+
+# Docs
+/docs/                              @MegaHoot/sdk-maintainers
+/README.md                          @MegaHoot/sdk-maintainers
+/CHANGELOG.md                       @MegaHoot/sdk-maintainers

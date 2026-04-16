@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2017-2026 Pecu Novus Network / MegaHoot Technologies
+#
+# Auto-format — runs cargo fmt / prettier / gofmt on every PR
+# and commits fixes back to the branch automatically.
+
+name: Auto Format
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, develop]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fmt:
+    name: Auto Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      # TypeScript — Prettier
+      - name: Format TypeScript
+        working-directory: packages/sdk-typescript
+        run: |
+          npm ci --silent
+          npx prettier --write src/ tests/ 2>/dev/null || true
+
+      # Python — Ruff
+      - name: Format Python
+        working-directory: packages/sdk-python
+        run: |
+          pip install ruff --quiet
+          python3 -m ruff format . 2>/dev/null || true
+          python3 -m ruff check . --fix 2>/dev/null || true
+
+      # Go — gofmt
+      - name: Format Go
+        working-directory: packages/sdk-go
+        run: gofmt -w ./pecu/
+
+      # Check for any changes and commit them
+      - name: Check for formatting changes
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Files changed:"
+            git diff --stat
+          fi
+
+      - name: Commit formatting fixes
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "style: auto-format (prettier + ruff + gofmt) [skip ci]"
+          git push origin HEAD:${{ github.head_ref }}
+
+      - name: Comment on PR (formatted)
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `### 🎨 Auto-formatted\n\nPrettier (TS), Ruff (Python), and gofmt (Go) found formatting issues and committed the fixes automatically.\n\nThe latest commit on this PR contains the formatted code — no action needed from you.`
+            })
+
+      - name: Comment on PR (already clean)
+        if: steps.diff.outputs.changed == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `### ✅ Formatting clean\n\nAll files (TypeScript, Python, Go) are already correctly formatted.`
+            })

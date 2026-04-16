@@ -1,0 +1,224 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2017-2026 Pecu Novus Network / MegaHoot Technologies
+#
+# Release — triggered by pushing a semver tag (v3.0.1, v3.1.0, etc.)
+# Publishes to:
+#   npm       → @pecunovus/sdk
+#   PyPI      → pecu-sdk
+#   pkg.go.dev → pecu-sdk-go (via git tag)
+# Then creates a GitHub Release with auto-extracted changelog.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g. 3.0.1)"
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run (skip actual publish)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write   # for PyPI OIDC trusted publishing
+
+env:
+  NODE_VERSION: "20"
+  PYTHON_VERSION: "3.11"
+  GO_VERSION: "1.22"
+
+jobs:
+  # ── Extract version ──────────────────────────────────────────────────────
+  meta:
+    name: Release metadata
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+      is_prerelease: ${{ steps.ver.outputs.is_prerelease }}
+
+    steps:
+      - name: Extract version
+        id: ver
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          fi
+          echo "version=$VERSION"           >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION"              >> "$GITHUB_OUTPUT"
+          # Pre-release if version contains - (e.g. 3.0.0-beta.1)
+          if [[ "$VERSION" == *"-"* ]]; then
+            echo "is_prerelease=true"       >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=false"      >> "$GITHUB_OUTPUT"
+          fi
+
+  # ── Run full CI first ────────────────────────────────────────────────────
+  test:
+    name: Pre-release tests
+    needs: meta
+    uses: ./.github/workflows/ci.yml
+
+  # ── Publish npm ──────────────────────────────────────────────────────────
+  publish-npm:
+    name: Publish @pecunovus/sdk to npm
+    runs-on: ubuntu-latest
+    needs: [meta, test]
+    environment: npm-publish
+
+    defaults:
+      run:
+        working-directory: packages/sdk-typescript
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+
+      - name: Install & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set version
+        run: npm version ${{ needs.meta.outputs.version }} --no-git-tag-version
+
+      - name: Publish to npm
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Dry run
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        run: npm publish --dry-run --access public
+
+  # ── Publish PyPI ─────────────────────────────────────────────────────────
+  publish-pypi:
+    name: Publish pecu-sdk to PyPI
+    runs-on: ubuntu-latest
+    needs: [meta, test]
+    environment: pypi-publish
+
+    defaults:
+      run:
+        working-directory: packages/sdk-python
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install build tools
+        run: pip install build twine
+
+      - name: Set version
+        run: |
+          sed -i 's/^version = ".*"/version = "${{ needs.meta.outputs.version }}"/' pyproject.toml
+          sed -i 's/__version__ = ".*"/__version__ = "${{ needs.meta.outputs.version }}"/' pecu_sdk/__init__.py
+
+      - name: Build distribution
+        run: python3 -m build
+
+      - name: Check distribution
+        run: python3 -m twine check dist/*
+
+      - name: Publish to PyPI
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/sdk-python/dist/
+          # Uses OIDC trusted publishing — no token needed if configured on PyPI
+          # Fallback: set PYPI_TOKEN secret and use:
+          # password: ${{ secrets.PYPI_TOKEN }}
+
+      - name: Dry run
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        run: echo "[DRY RUN] Would publish dist/* to PyPI"
+
+  # ── Tag Go module ────────────────────────────────────────────────────────
+  publish-go:
+    name: Tag Go module for pkg.go.dev
+    runs-on: ubuntu-latest
+    needs: [meta, test]
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Verify module builds
+        working-directory: packages/sdk-go
+        run: go build ./pecu/
+
+      - name: Push Go sub-module tag
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          GO_TAG="packages/sdk-go/${{ needs.meta.outputs.tag }}"
+          git tag "$GO_TAG"
+          git push origin "$GO_TAG"
+
+      - name: Dry run
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        run: echo "[DRY RUN] Would push Go tag: packages/sdk-go/${{ needs.meta.outputs.tag }}"
+
+  # ── GitHub Release ───────────────────────────────────────────────────────
+  github-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [meta, publish-npm, publish-pypi, publish-go]
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract changelog section
+        id: changelog
+        run: |
+          VERSION="${{ needs.meta.outputs.version }}"
+          # Extract section between this version heading and the next
+          awk "/^## \[$VERSION\]/{found=1; next} found && /^## \[/{exit} found{print}" \
+            CHANGELOG.md > release-notes.md || echo "See CHANGELOG.md for details." > release-notes.md
+          cat release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.meta.outputs.tag }}
+          name: "Pecu Novus SDK ${{ needs.meta.outputs.tag }}"
+          body_path: release-notes.md
+          prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
+          generate_release_notes: false
+          files: |
+            packages/sdk-python/dist/*.whl
+            packages/sdk-python/dist/*.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

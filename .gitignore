@@ -1,0 +1,53 @@
+# ── Node / TypeScript ────────────────────────────────────────────────────────
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.npm/
+.eslintcache
+.prettier_cache
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.pyc
+htmlcov/
+.coverage
+coverage.xml
+
+# ── Go ────────────────────────────────────────────────────────────────────────
+*.exe
+*.test
+*.out
+vendor/
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+.env.*
+*.npmrc
+!.npmrc.example
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+
+# ── Changesets ────────────────────────────────────────────────────────────────
+.changeset/*.md
+!.changeset/config.json
+!.changeset/README.md
