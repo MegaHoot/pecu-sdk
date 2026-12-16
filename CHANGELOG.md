@@ -6,6 +6,19 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ---
 
+## [Unreleased]
+
+### Added
+- **TypeScript:** LayerZero V2 (omnichain) compatibility — `PecuClient.layerZero()` returns a `LayerZeroClient` for EndpointV2, OApp and OFT/OFTAdapter contracts on Pecu: reads, `quoteOFT`/`quoteSend`, `prepareOFTSend`, unsigned `send`/`approve` tx builders, OFTSent/OFTReceived/PacketSent parsing, and LayerZero Scan tracking (`waitForDelivery`).
+- **TypeScript:** `Options` Type 3 builder (byte-compatible with LayerZero `OptionsBuilder`), dependency-free `keccak256` and ABI coder, `LZ_EID` constants.
+- **TypeScript:** EVM primitives `ethCall`, `sendRawTransaction`, `getEvmTransactionReceipt`, `getLogs`.
+
+### Fixed
+- **TypeScript:** `toRaw()` failed strict type-checking (`noUncheckedIndexedAccess`), which broke `tsc`.
+- **TypeScript:** test suite could not run under ESM Jest (`jest` global undefined); tests now import from `@jest/globals`.
+
+---
+
 ## [3.0.0] — 2026-04-16
 
 ### Added

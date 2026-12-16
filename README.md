@@ -90,6 +90,50 @@ tx, _ := client.SendTransaction(ctx, wallet.EvmAddress, "0xRecipient", pecu.ToRa
 
 ---
 
+## LayerZero V2 (omnichain) — TypeScript
+
+`@pecunovus/sdk` speaks LayerZero V2 to the EndpointV2 / OApp / OFT contracts deployed on Pecu, with no added dependencies (built-in keccak-256, ABI coder and Type 3 options builder).
+
+```ts
+import { PecuClient, Options, LZ_EID } from "@pecunovus/sdk";
+
+const pecu = new PecuClient({ rpcUrl: "https://mainnet.pecunovus.net" });
+const lz = pecu.layerZero({ localEid: PECU_EID, endpointAddress: PECU_ENDPOINT_V2 });
+
+// 1. Approve if the OFT is an adapter (returns null for native OFTs)
+const approveTx = await lz.getRequiredApproval(OFT, sender, amountLD);
+
+// 2. Quote: peer check → dust removal → quoteOFT → slippage → quoteSend
+const prepared = await lz.prepareOFTSend({
+  oft: OFT, dstEid: LZ_EID.ETHEREUM, to: recipient, amountLD,
+  extraOptions: Options.newOptions().addExecutorLzReceiveOption(65_000).toHex(),
+  slippageBps: 50,
+});
+
+// 3. Unsigned tx → sign with any EVM signer → broadcast on Pecu
+const tx = lz.buildSendTx(OFT, prepared, sender, sender);
+const hash = await pecu.sendRawTransaction(await signer.signTransaction(tx));
+
+// 4. Track delivery via LayerZero Scan
+const [sent] = await lz.getOFTSentFromTx(hash);           // guid, amounts
+const messages = await lz.waitForDelivery(hash);          // polls to DELIVERED / FAILED / …
+```
+
+| Area | Methods |
+|------|---------|
+| EndpointV2 | `getLocalEid`, `isSupportedEid`, `getSendLibrary`, `getReceiveLibrary`, `outboundNonce`, `inboundNonce`, `quoteMessage` |
+| OApp | `getPeer`, `isPeerSet`, `getOAppEndpoint`, `getOAppVersion`, `getEnforcedOptions`, `combineOptions` |
+| OFT / OFTAdapter | `getOFTToken`, `isApprovalRequired`, `getSharedDecimals`, `getDecimalConversionRate`, `getOFTVersion`, `quoteOFT`, `quoteSend`, `prepareOFTSend`, `buildSendTx`, `buildApproveTx`, `getRequiredApproval` |
+| Events | `LayerZeroClient.parseOFTSent`, `parseOFTReceived`, `parsePacketSent`, `getOFTSentFromTx`, `getOFTReceivedLogs` |
+| Scan | `getMessagesByTx`, `getMessageByGuid`, `getMessagesByOApp`, `getMessagesByWallet`, `waitForDelivery` |
+| Utilities | `Options` (lzReceive, nativeDrop, compose, ordered, DVN precrime), `addressToBytes32`, `bytes32ToAddress`, `removeDust`, `encodeFunctionData`, `encodeAbi` / `decodeAbi`, `keccak256` |
+
+New EVM primitives on `PecuClient`: `ethCall`, `sendRawTransaction`, `getEvmTransactionReceipt`, `getLogs`.
+
+> The SDK never holds keys: write methods return unsigned transactions. Pecu's EID and EndpointV2 address are deployment-specific and passed via config.
+
+---
+
 ## Development
 
 ```bash

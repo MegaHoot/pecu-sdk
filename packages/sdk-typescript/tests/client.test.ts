@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2017-2026 Pecu Novus Network / MegaHoot Technologies
 
+import { jest } from "@jest/globals";
 import { PecuClient, PecuRpcError } from "../src/client.js";
 
 // Mock fetch globally
-const mockFetch = jest.fn();
-global.fetch = mockFetch;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const mockFetch: any = jest.fn();
+(globalThis as any).fetch = mockFetch;
 
 function mockRpc<T>(result: T) {
   mockFetch.mockResolvedValueOnce({

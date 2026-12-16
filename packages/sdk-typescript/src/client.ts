@@ -28,7 +28,13 @@ import type {
   Wallet,
   WalletInfo,
   RpcResponse,
+  EvmCallRequest,
+  EvmLogFilter,
+  EvmTransactionReceipt,
 } from "./types.js";
+import type { EvmLog } from "./layerzero/types.js";
+import type { LayerZeroConfig } from "./layerzero/types.js";
+import { LayerZeroClient } from "./layerzero/client.js";
 
 // ─── Configuration ─────────────────────────────────────────────────────────
 
@@ -209,6 +215,38 @@ export class PecuClient {
   /** Returns the client version string */
   clientVersion(): Promise<string> {
     return this.call("web3_clientVersion");
+  }
+
+  /** Executes a read-only contract call (eth_call). Returns the raw 0x result. */
+  ethCall(tx: EvmCallRequest, tag = "latest"): Promise<string> {
+    return this.call("eth_call", [tx, tag]);
+  }
+
+  /** Broadcasts a signed EVM transaction. Returns the transaction hash. */
+  sendRawTransaction(signedTx: string): Promise<string> {
+    return this.call("eth_sendRawTransaction", [signedTx]);
+  }
+
+  /** Returns the EVM receipt (status + logs) for a transaction, or null if pending. */
+  getEvmTransactionReceipt(hash: string): Promise<EvmTransactionReceipt | null> {
+    return this.call("eth_getTransactionReceipt", [hash]);
+  }
+
+  /** Returns logs matching a filter (eth_getLogs). */
+  getLogs(filter: EvmLogFilter): Promise<EvmLog[]> {
+    return this.call("eth_getLogs", [filter]);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // LayerZero V2 (omnichain)
+  // ═══════════════════════════════════════════════════════════════════════
+
+  /**
+   * Returns a LayerZero V2 helper bound to this client, for OFT/OApp
+   * contracts deployed on Pecu. See `LayerZeroClient`.
+   */
+  layerZero(config: LayerZeroConfig = {}): LayerZeroClient {
+    return new LayerZeroClient(this, config);
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -600,7 +638,7 @@ export class PecuClient {
     const UNIT = 10n ** DECIMALS;
     const [whole, frac = ""] = String(pecu).split(".");
     const fracPadded = frac.padEnd(15, "0").slice(0, 15);
-    return BigInt(whole) * UNIT + BigInt(fracPadded);
+    return BigInt(whole ?? "0") * UNIT + BigInt(fracPadded);
   }
 
   /**
