@@ -33,25 +33,25 @@ type ChainStats struct {
 
 // Block represents a Pecu Novus block (EVM-format response).
 type Block struct {
-	Number           string   `json:"number"`
-	Hash             string   `json:"hash"`
-	ParentHash       string   `json:"parentHash"`
-	StateRoot        string   `json:"stateRoot"`
-	TransactionsRoot string   `json:"transactionsRoot"`
-	Miner            string   `json:"miner"`
-	Timestamp        string   `json:"timestamp"`
-	Transactions     []string `json:"transactions"`
-	GasUsed          string   `json:"gasUsed"`
-	GasLimit         string   `json:"gasLimit"`
-	ExtraData        string   `json:"extraData"`
+	Number           string    `json:"number"`
+	Hash             string    `json:"hash"`
+	ParentHash       string    `json:"parentHash"`
+	StateRoot        string    `json:"stateRoot"`
+	TransactionsRoot string    `json:"transactionsRoot"`
+	Miner            string    `json:"miner"`
+	Timestamp        string    `json:"timestamp"`
+	Transactions     []string  `json:"transactions"`
+	GasUsed          string    `json:"gasUsed"`
+	GasLimit         string    `json:"gasLimit"`
+	ExtraData        string    `json:"extraData"`
 	PoTProof         *PoTProof `json:"potProof,omitempty"`
 }
 
 // PoTProof holds the Proof of Time data embedded in a block header.
 type PoTProof struct {
-	Output         string `json:"output"`
-	Delay          int    `json:"delay"`
-	SequenceCount  int    `json:"sequenceCount"`
+	Output        string `json:"output"`
+	Delay         int    `json:"delay"`
+	SequenceCount int    `json:"sequenceCount"`
 }
 
 // ─── Transaction ─────────────────────────────────────────────────────────────
@@ -85,11 +85,11 @@ type TransactionReceipt struct {
 
 // Wallet is returned by pecu_createWallet.
 type Wallet struct {
-	WalletID   string `json:"walletId"`
-	EvmAddress string `json:"evmAddress"`
+	WalletID    string `json:"walletId"`
+	EvmAddress  string `json:"evmAddress"`
 	PecuAddress string `json:"pecuAddress"`
-	PublicKey  string `json:"publicKey"`
-	CreatedAt  int64  `json:"createdAt"`
+	PublicKey   string `json:"publicKey"`
+	CreatedAt   int64  `json:"createdAt"`
 }
 
 // WalletInfo is returned by pecu_getWallet.
@@ -143,14 +143,14 @@ type HalvingEntry struct {
 
 // HalvingSchedule is returned by pecu_getHalvingSchedule.
 type HalvingSchedule struct {
-	Schedule        []HalvingEntry `json:"schedule"`
-	CurrentMaxAnnual int           `json:"currentMaxAnnual"`
-	Note            string         `json:"note"`
+	Schedule         []HalvingEntry `json:"schedule"`
+	CurrentMaxAnnual int            `json:"currentMaxAnnual"`
+	Note             string         `json:"note"`
 }
 
 // VestingEntry is a single row in the vesting schedule.
 type VestingEntry struct {
-	ReleaseYear      int `json:"releaseYear"`
+	ReleaseYear       int `json:"releaseYear"`
 	AmountMillionPecu int `json:"amountMillionPecu"`
 }
 
@@ -158,19 +158,19 @@ type VestingEntry struct {
 
 // Tokenomics is returned by pecu_getTokenomics.
 type Tokenomics struct {
-	MaxSupply           string            `json:"maxSupply"`
-	InitialSupply       string            `json:"initialSupply"`
-	CirculatingSupply   string            `json:"circulatingSupply"`
-	TotalBurned         string            `json:"totalBurned"`
-	GasFeeRate          string            `json:"gasFeeRate"`
-	BurnMechanism       string            `json:"burnMechanism"`
-	ValidatorRewardRange string           `json:"validatorRewardRange"`
-	DailyValidatorCap   string            `json:"dailyValidatorCap"`
-	AnnualValidatorCap  string            `json:"annualValidatorCap"`
-	HalvingFrequency    string            `json:"halvingFrequency"`
-	NextHalving         string            `json:"nextHalving"`
-	AllocationBreakdown map[string]string `json:"allocationBreakdown"`
-	VestingSchedule     []VestingEntry    `json:"vestingSchedule"`
+	MaxSupply            string            `json:"maxSupply"`
+	InitialSupply        string            `json:"initialSupply"`
+	CirculatingSupply    string            `json:"circulatingSupply"`
+	TotalBurned          string            `json:"totalBurned"`
+	GasFeeRate           string            `json:"gasFeeRate"`
+	BurnMechanism        string            `json:"burnMechanism"`
+	ValidatorRewardRange string            `json:"validatorRewardRange"`
+	DailyValidatorCap    string            `json:"dailyValidatorCap"`
+	AnnualValidatorCap   string            `json:"annualValidatorCap"`
+	HalvingFrequency     string            `json:"halvingFrequency"`
+	NextHalving          string            `json:"nextHalving"`
+	AllocationBreakdown  map[string]string `json:"allocationBreakdown"`
+	VestingSchedule      []VestingEntry    `json:"vestingSchedule"`
 }
 
 // ─── Token ────────────────────────────────────────────────────────────────────
@@ -249,11 +249,11 @@ type EscrowResult struct {
 
 // TransferCard is returned by transfercard_create.
 type TransferCard struct {
-	CardID        string  `json:"cardId"`
-	RedemptionKey string  `json:"redemptionKey"`
-	Amount        string  `json:"amount"`
-	ExpiresAt     *int64  `json:"expiresAt"`
-	IsValid       bool    `json:"isValid"`
+	CardID        string `json:"cardId"`
+	RedemptionKey string `json:"redemptionKey"`
+	Amount        string `json:"amount"`
+	ExpiresAt     *int64 `json:"expiresAt"`
+	IsValid       bool   `json:"isValid"`
 }
 
 // TransferCardRedemption is returned by transfercard_redeem.

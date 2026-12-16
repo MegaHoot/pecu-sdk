@@ -14,7 +14,7 @@ Quick start::
     bal    = client.get_balance(wallet["evmAddress"])
 """
 
-from .client import PecuClient, PecuRpcError, PECU_DECIMALS, PECU_UNIT
+from .client import PECU_DECIMALS, PECU_UNIT, PecuClient, PecuRpcError
 
 __all__ = ["PecuClient", "PecuRpcError", "PECU_DECIMALS", "PECU_UNIT"]
 __version__ = "3.0.0"

@@ -83,7 +83,9 @@ describe("PecuClient", () => {
 
   test("erc20Allowance returns bigint", async () => {
     mockRpc("250");
-    expect(await client.erc20Allowance("0xC", "0xOwner", "0xSpender")).toBe(250n);
+    expect(await client.erc20Allowance("0xC", "0xOwner", "0xSpender")).toBe(
+      250n,
+    );
   });
 
   // ── Pecu native methods ──────────────────────────────────────────────
@@ -108,7 +110,12 @@ describe("PecuClient", () => {
   });
 
   test("getBalance returns balance object", async () => {
-    mockRpc({ address: "0xA", balance_raw: "1000", balance_pecu: "0.001", unit: "PECU" });
+    mockRpc({
+      address: "0xA",
+      balance_raw: "1000",
+      balance_pecu: "0.001",
+      unit: "PECU",
+    });
     const bal = await client.getBalance("0xA");
     expect(bal.unit).toBe("PECU");
   });
@@ -117,7 +124,14 @@ describe("PecuClient", () => {
 
   test("deployToken passes all params", async () => {
     mockRpc({ contractAddress: "0xToken", status: "deployed" });
-    await client.deployToken("MyToken", "MTK", 18, 1000000n, "0xCreator", "DAK_123");
+    await client.deployToken(
+      "MyToken",
+      "MTK",
+      18,
+      1000000n,
+      "0xCreator",
+      "DAK_123",
+    );
     const body = JSON.parse(mockFetch.mock.calls[0][1].body);
     expect(body.method).toBe("pnp16_deployToken");
     expect(body.params[0]).toBe("MyToken");
@@ -151,7 +165,13 @@ describe("PecuClient", () => {
 
   test("createTransferCard sends amount as string", async () => {
     mockRpc({ cardId: "c1", redemptionKey: "key123" });
-    await client.createTransferCard("0xIssuer", 1000n, null, null, "EventGiveaway");
+    await client.createTransferCard(
+      "0xIssuer",
+      1000n,
+      null,
+      null,
+      "EventGiveaway",
+    );
     const body = JSON.parse(mockFetch.mock.calls[0][1].body);
     expect(body.params[1]).toBe("1000");
   });
@@ -168,7 +188,9 @@ describe("PecuClient", () => {
 
   test("throws PecuRpcError on RPC error response", async () => {
     mockRpcError(-32602, "Token not found");
-    await expect(client.getToken("0xBadContract")).rejects.toThrow(PecuRpcError);
+    await expect(client.getToken("0xBadContract")).rejects.toThrow(
+      PecuRpcError,
+    );
   });
 
   test("PecuRpcError contains code and method", async () => {

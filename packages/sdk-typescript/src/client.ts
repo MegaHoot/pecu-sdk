@@ -53,7 +53,7 @@ export class PecuRpcError extends Error {
   constructor(
     public readonly code: number,
     message: string,
-    public readonly method: string
+    public readonly method: string,
   ) {
     super(`[${method}] RPC error ${code}: ${message}`);
     this.name = "PecuRpcError";
@@ -178,7 +178,7 @@ export class PecuClient {
   /** Returns a block by number. Pass "latest" for the most recent block. */
   getBlockByNumber(
     blockNumber: string | number | "latest",
-    full = false
+    full = false,
   ): Promise<Block | null> {
     const tag =
       typeof blockNumber === "number"
@@ -228,7 +228,9 @@ export class PecuClient {
   }
 
   /** Returns the EVM receipt (status + logs) for a transaction, or null if pending. */
-  getEvmTransactionReceipt(hash: string): Promise<EvmTransactionReceipt | null> {
+  getEvmTransactionReceipt(
+    hash: string,
+  ): Promise<EvmTransactionReceipt | null> {
     return this.call("eth_getTransactionReceipt", [hash]);
   }
 
@@ -264,7 +266,7 @@ export class PecuClient {
     contract: string,
     from: string,
     to: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<boolean> {
     return this.call("erc20_transfer", [contract, from, to, amount.toString()]);
   }
@@ -274,7 +276,7 @@ export class PecuClient {
     contract: string,
     owner: string,
     spender: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<boolean> {
     return this.call("erc20_approve", [
       contract,
@@ -288,7 +290,7 @@ export class PecuClient {
   async erc20Allowance(
     contract: string,
     owner: string,
-    spender: string
+    spender: string,
   ): Promise<bigint> {
     const raw = await this.call<string>("erc20_allowance", [
       contract,
@@ -304,7 +306,7 @@ export class PecuClient {
     spender: string,
     from: string,
     to: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<boolean> {
     return this.call("erc20_transferFrom", [
       contract,
@@ -346,7 +348,7 @@ export class PecuClient {
     from: string,
     to: string,
     amount: bigint,
-    note?: string
+    note?: string,
   ): Promise<TransactionReceipt> {
     return this.call("pecu_sendTransaction", [
       from,
@@ -385,7 +387,7 @@ export class PecuClient {
    */
   registerValidator(
     address: string,
-    stake: bigint
+    stake: bigint,
   ): Promise<ValidatorRegistration> {
     return this.call("pecu_registerValidator", [address, stake.toString()]);
   }
@@ -424,7 +426,7 @@ export class PecuClient {
     decimals: number,
     initialSupply: bigint,
     creator: string,
-    dak: string
+    dak: string,
   ): Promise<DeployedToken> {
     return this.call("pnp16_deployToken", [
       name,
@@ -450,7 +452,7 @@ export class PecuClient {
   mintTokens(
     contract: string,
     to: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<{ success: boolean; newSupply: string }> {
     return this.call("pnp16_mint", [contract, to, amount.toString()]);
   }
@@ -459,7 +461,7 @@ export class PecuClient {
   burnTokens(
     contract: string,
     from: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<{ success: boolean; newSupply: string }> {
     return this.call("pnp16_burn", [contract, from, amount.toString()]);
   }
@@ -469,14 +471,9 @@ export class PecuClient {
     contract: string,
     from: string,
     to: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<boolean> {
-    return this.call("pnp16_transfer", [
-      contract,
-      from,
-      to,
-      amount.toString(),
-    ]);
+    return this.call("pnp16_transfer", [contract, from, to, amount.toString()]);
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -493,7 +490,7 @@ export class PecuClient {
     amount: bigint,
     releaseDate: number,
     note?: string,
-    agreement?: string
+    agreement?: string,
   ): Promise<EscrowContract> {
     return this.call("escrow_create", [
       sender,
@@ -542,7 +539,7 @@ export class PecuClient {
     amount: bigint,
     tokenContract: string | null,
     expiresAt: number | null,
-    useCase: TransferCardUseCase
+    useCase: TransferCardUseCase,
   ): Promise<TransferCard> {
     return this.call("transfercard_create", [
       issuer,
@@ -556,7 +553,7 @@ export class PecuClient {
   /** Redeems a Transfer Card using its unique redemption key */
   redeemTransferCard(
     redemptionKey: string,
-    redeemer: string
+    redeemer: string,
   ): Promise<TransferCardRedemption> {
     return this.call("transfercard_redeem", [redemptionKey, redeemer]);
   }
@@ -571,7 +568,7 @@ export class PecuClient {
    */
   moveToColdStorage(
     address: string,
-    amount: bigint
+    amount: bigint,
   ): Promise<ColdStorageResult> {
     return this.call("css_moveToColdStorage", [address, amount.toString()]);
   }
@@ -579,7 +576,7 @@ export class PecuClient {
   /** Redeems assets from cold storage back to the wallet */
   redeemColdStorage(
     address: string,
-    storageKey: string
+    storageKey: string,
   ): Promise<{ redeemed: boolean }> {
     return this.call("css_redeemColdStorage", [address, storageKey]);
   }
@@ -595,13 +592,16 @@ export class PecuClient {
   gakConnect(
     address: string,
     appId: string,
-    ttlSeconds?: number
+    ttlSeconds?: number,
   ): Promise<GakSession> {
     return this.call("gak_connect", [address, appId, ttlSeconds ?? null]);
   }
 
   /** Disconnects a wallet from an application */
-  gakDisconnect(address: string, appId: string): Promise<{ disconnected: boolean }> {
+  gakDisconnect(
+    address: string,
+    appId: string,
+  ): Promise<{ disconnected: boolean }> {
     return this.call("gak_disconnect", [address, appId]);
   }
 
@@ -613,10 +613,7 @@ export class PecuClient {
    * Registers a new Development Access Key.
    * KYC verification required to activate — call dakVerifyKyc after.
    */
-  dakRegister(
-    developerName: string,
-    email: string
-  ): Promise<DakRegistration> {
+  dakRegister(developerName: string, email: string): Promise<DakRegistration> {
     return this.call("dak_register", [developerName, email]);
   }
 

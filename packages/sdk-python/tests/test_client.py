@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import unittest
 from decimal import Decimal
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 
 from pecu_sdk import PecuClient, PecuRpcError
 
@@ -58,6 +58,7 @@ def capture_rpc(result):
 
 # ─── Init ──────────────────────────────────────────────────────────────────
 
+
 class TestInit(unittest.TestCase):
     def test_default_url(self):
         c = PecuClient()
@@ -73,6 +74,7 @@ class TestInit(unittest.TestCase):
 
 
 # ─── EVM methods ───────────────────────────────────────────────────────────
+
 
 class TestEvmMethods(unittest.TestCase):
     def setUp(self):
@@ -137,6 +139,7 @@ class TestEvmMethods(unittest.TestCase):
 
 # ─── ERC-20 methods ────────────────────────────────────────────────────────
 
+
 class TestErc20Methods(unittest.TestCase):
     def setUp(self):
         self.client = PecuClient(retries=0)
@@ -180,6 +183,7 @@ class TestErc20Methods(unittest.TestCase):
 
 
 # ─── Pecu native methods ────────────────────────────────────────────────────
+
 
 class TestPecuNativeMethods(unittest.TestCase):
     def setUp(self):
@@ -253,6 +257,7 @@ class TestPecuNativeMethods(unittest.TestCase):
 
 # ─── PNP16 token methods ────────────────────────────────────────────────────
 
+
 class TestTokenMethods(unittest.TestCase):
     def setUp(self):
         self.client = PecuClient(retries=0)
@@ -304,6 +309,7 @@ class TestTokenMethods(unittest.TestCase):
 
 # ─── Escrow / MVault methods ────────────────────────────────────────────────
 
+
 class TestEscrowMethods(unittest.TestCase):
     def setUp(self):
         self.client = PecuClient(retries=0)
@@ -353,6 +359,7 @@ class TestEscrowMethods(unittest.TestCase):
 
 # ─── Transfer Cards ─────────────────────────────────────────────────────────
 
+
 class TestTransferCards(unittest.TestCase):
     def setUp(self):
         self.client = PecuClient(retries=0)
@@ -360,7 +367,9 @@ class TestTransferCards(unittest.TestCase):
     def test_create_card_string_amount(self):
         patcher, captured = capture_rpc({"cardId": "c1", "redemptionKey": "key123"})
         with patcher:
-            self.client.create_transfer_card("0xIssuer", 1000, None, None, "EventGiveaway")
+            self.client.create_transfer_card(
+                "0xIssuer", 1000, None, None, "EventGiveaway"
+            )
         self.assertEqual(captured[0]["params"][1], "1000")
         self.assertEqual(captured[0]["method"], "transfercard_create")
 
@@ -380,6 +389,7 @@ class TestTransferCards(unittest.TestCase):
 
 
 # ─── Cold Storage ───────────────────────────────────────────────────────────
+
 
 class TestColdStorage(unittest.TestCase):
     def setUp(self):
@@ -401,6 +411,7 @@ class TestColdStorage(unittest.TestCase):
 
 
 # ─── Access Keys ────────────────────────────────────────────────────────────
+
 
 class TestAccessKeys(unittest.TestCase):
     def setUp(self):
@@ -442,6 +453,7 @@ class TestAccessKeys(unittest.TestCase):
 
 # ─── Error handling ─────────────────────────────────────────────────────────
 
+
 class TestErrorHandling(unittest.TestCase):
     def setUp(self):
         self.client = PecuClient(retries=0)
@@ -458,7 +470,9 @@ class TestErrorHandling(unittest.TestCase):
 
         def fake_urlopen(req, timeout=None):
             call_count[0] += 1
-            return make_response(error={"code": -32000, "message": "Insufficient balance"})
+            return make_response(
+                error={"code": -32000, "message": "Insufficient balance"}
+            )
 
         client = PecuClient(retries=3)
         with patch("pecu_sdk.client.urlopen", side_effect=fake_urlopen):
@@ -485,6 +499,7 @@ class TestErrorHandling(unittest.TestCase):
 
 
 # ─── Conversion helpers ─────────────────────────────────────────────────────
+
 
 class TestConversionHelpers(unittest.TestCase):
     def test_to_raw_int_one(self):

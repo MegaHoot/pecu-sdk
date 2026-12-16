@@ -26,13 +26,11 @@ Usage::
 
 from __future__ import annotations
 
+import json
 import time
 from decimal import Decimal
 from typing import Any, Optional
 from urllib.request import Request, urlopen
-from urllib.error import URLError
-import json
-
 
 # ─── Exceptions ────────────────────────────────────────────────────────────
 
@@ -249,7 +247,9 @@ class PecuClient:
         :param amount:    Amount in raw units (PECU × 10^15)
         :param note:      Optional on-chain note (permanent, public)
         """
-        return self.call("pecu_sendTransaction", [from_addr, to_addr, str(amount), note])
+        return self.call(
+            "pecu_sendTransaction", [from_addr, to_addr, str(amount), note]
+        )
 
     def get_balance(self, address: str) -> dict:
         """
