@@ -274,3 +274,41 @@ export interface MinedBlock {
   validator: string;
   status: string;
 }
+
+// ─── EVM primitives (eth_call / receipts / logs) ───────────────────────────
+
+export interface EvmCallRequest {
+  to: string;
+  data: string;
+  from?: string;
+  value?: string;
+  gas?: string;
+}
+
+export interface EvmLogFilter {
+  address?: string | string[];
+  topics?: (string | string[] | null)[];
+  fromBlock?: string;
+  toBlock?: string;
+  blockHash?: string;
+}
+
+export interface EvmTransactionReceipt {
+  transactionHash: string;
+  blockHash?: string;
+  blockNumber?: string;
+  from?: string;
+  to?: string | null;
+  /** "0x1" success, "0x0" reverted */
+  status?: string;
+  gasUsed?: string;
+  contractAddress?: string | null;
+  logs: {
+    address: string;
+    topics: string[];
+    data: string;
+    blockNumber?: string;
+    transactionHash?: string;
+    logIndex?: string;
+  }[];
+}
